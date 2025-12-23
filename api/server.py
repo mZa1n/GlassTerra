@@ -108,7 +108,7 @@ def register():
 # Отдача index.html
 @app.route('/')
 def index():
-    return send_from_directory('.', 'index.html')
+    return send_from_directory('..', 'index.html')
 
 
 # Отдача всех остальных файлов (css, js и т.д.)
@@ -117,13 +117,13 @@ def static_proxy(path):
     # Защищаем от выхода за пределы проекта
     if '..' in path or path.startswith('/'):
         return "Access denied", 403
-    return send_from_directory('.', path)
+    return send_from_directory('..', path)
 
 
 # Специальный маршрут для статических файлов (включая изображения)
 @app.route('/static/<path:filename>')
 def static_files(filename):
-    return send_from_directory('static', filename)
+    return send_from_directory('../static', filename)
 
 
 if __name__ == '__main__':
