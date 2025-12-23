@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glassterra — Посуда тут</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Top Navigation Bar -->
+  <div class="top-nav-bar">
+    <div class="container top-nav-content">
+      <nav class="top-nav-links">
+        <a href="#" data-page="home">Главная</a>
+        <a href="#" data-page="catalog">Каталог</a>
+        <a href="#" data-page="news">Новости</a>
+        <a href="#" data-page="new-arrivals">Новые поступления</a>
+        <a href="#" data-page="delivery">Доставка</a>
+        <a href="#" data-page="contacts">Контакты</a>
+        <a href="#" data-page="about">О компании</a>
+      </nav>
+      <div class="top-address">
+        г. Гусь-Хрустальный, ул. Рудницкой, д. 10
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header class="main-header">
+    <div class="container header-main">
+      <div class="logo">
+        <img src="static/images/logo.png" alt="Glassterra">
+        <div>
+          <strong class="logo-title">Glassterra</strong>
+          <p class="logo-subtitle">всё для дома и уюта</p>
+        </div>
+      </div>
+
+      <div class="search-big">
+        <button id="search-btn"><i class="fas fa-search"></i></button>
+        <input type="text" id="search-input" placeholder="Поиск среди 10 000 товаров">
+        <div id="search-suggestions"></div>
+      </div>
+
+      <div class="header-icons">
+        <button class="header-icon-btn" data-page="comparison">
+          <i class="fas fa-exchange-alt"></i>
+          <span class="badge" id="comparison-count">0</span>
+          <span class="icon-label">Сравнение</span>
+        </button>
+        <button class="header-icon-btn" data-page="cart">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="badge" id="cart-count">0</span>
+          <span class="icon-label">Корзина</span>
+        </button>
+        <button id="profile-btn" class="profile-item">
+          <i class="fas fa-user"></i>
+          <span id="user-name">Вход</span>
+        </button>
+      </div>
+
+      <button id="mobile-menu-btn" class="mobile-only"><i class="fas fa-bars"></i></button>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar -->
+  <div id="mobile-overlay" class="overlay hidden"></div>
+  <aside id="mobile-sidebar" class="sidebar mobile hidden">
+    <button id="close-sidebar" class="close-sidebar">×</button>
+    <nav id="mobile-categories"></nav>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <div class="container main-container">
+      <aside id="sidebar" class="sidebar desktop hidden">
+        <nav id="categories-nav" class="sidebar-nav"></nav>
+      </aside>
+
+      <main id="main-content"></main>
+    </div>
+  </div>
+
+  <!-- Шаблон страницы авторизации -->
+  <template id="auth-page-template">
+    <div class="auth-page">
+      <div class="auth-container">
+        <div class="auth-card">
+          <div id="login-section" class="auth-section active">
+            <h2 class="auth-title">Вход в аккаунт</h2>
+            <form id="login-form">
+              <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" placeholder="Email" id="login-email" required>
+              </div>
+              <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" placeholder="Пароль" id="login-password" required>
+              </div>
+              <button type="submit" class="auth-submit">Войти</button>
+              <p class="auth-link">Забыли пароль?</p>
+              <p class="auth-switch">Нет аккаунта? <span id="to-register">Зарегистрироваться</span></p>
+              <p class="auth-error" id="login-error"></p>
+            </form>
+          </div>
+
+          <div id="register-section" class="auth-section">
+            <h2 class="auth-title">Регистрация</h2>
+            <form id="register-form">
+              <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" placeholder="Имя" id="reg-name" required>
+              </div>
+              <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" placeholder="Email" id="reg-email" required>
+              </div>
+              <div class="input-group">
+                <i class="fas fa-phone"></i>
+                <input type="tel" placeholder="Телефон" id="reg-phone">
+              </div>
+              <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" placeholder="Пароль (минимум 6 символов)" id="reg-password" required>
+              </div>
+              <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" placeholder="Подтвердите пароль" id="reg-confirm" required>
+              </div>
+              <button type="submit" class="auth-submit">Зарегистрироваться</button>
+              <p class="auth-switch">Уже есть аккаунт? <span id="to-login">Войти</span></p>
+              <p class="auth-error" id="reg-error"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- Шаблон личного кабинета -->
+  <template id="profile-template">
+    <div class="profile-page">
+      <div class="profile-header">
+        <div class="profile-avatar">
+          <i class="fas fa-user"></i>
+        </div>
+        <div class="profile-info">
+          <h2 id="profile-name"></h2>
+          <p id="profile-email"></p>
+          <button id="logout-btn" class="logout-btn">Выйти</button>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <div class="profile-card">
+          <i class="fas fa-envelope"></i>
+          <h3>Email</h3>
+          <p id="profile-email-card"></p>
+        </div>
+        <div class="profile-card">
+          <i class="fas fa-phone"></i>
+          <h3>Телефон</h3>
+          <p id="profile-phone">Не указан</p>
+        </div>
+        <div class="profile-card">
+          <i class="fas fa-map-marker-alt"></i>
+          <h3>Адрес доставки</h3>
+          <p id="profile-address">Не указан</p>
+        </div>
+      </div>
+
+      <button class="edit-profile-btn">
+        <i class="fas fa-edit"></i> Редактировать профиль
+      </button>
+
+      <div class="profile-actions">
+        <button class="action-card">
+          <i class="fas fa-box"></i>
+          <h3>Мои заказы</h3>
+          <p>История покупок</p>
+        </button>
+        <button class="action-card">
+          <i class="fas fa-heart"></i>
+          <h3>Избранное</h3>
+          <p>Сохраненные товары</p>
+        </button>
+        <button class="action-card">
+          <i class="fas fa-cog"></i>
+          <h3>Настройки</h3>
+          <p>Профиль и безопасность</p>
+        </button>
+      </div>
+    </div>
+  </template>
+
+  <!-- Редактирование профиля -->
+  <template id="edit-profile-template">
+    <div class="profile-page">
+      <h2 class="section-title">Редактирование профиля</h2>
+      <div class="auth-card" style="max-width: 500px; margin: 0 auto;">
+        <form id="edit-profile-form">
+          <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" placeholder="Имя" id="edit-name" required>
+          </div>
+          <div class="input-group">
+            <i class="fas fa-envelope"></i>
+            <input type="email" placeholder="Email" id="edit-email" required>
+          </div>
+          <div class="input-group">
+            <i class="fas fa-phone"></i>
+            <input type="tel" placeholder="Телефон" id="edit-phone">
+          </div>
+          <div class="input-group">
+            <i class="fas fa-map-marker-alt"></i>
+            <input type="text" placeholder="Адрес доставки" id="edit-address">
+          </div>
+          <button type="submit" class="auth-submit">Сохранить изменения</button>
+          <button type="button" id="cancel-edit" class="auth-submit" style="background: #64748b; margin-top: 1rem;">Отмена</button>
+          <p class="auth-error" id="edit-error"></p>
+        </form>
+      </div>
+    </div>
+  </template>
+
+  <!-- Мои заказы -->
+  <template id="orders-template">
+    <div class="text-page">
+      <h2>Мои заказы</h2>
+      <p>История ваших заказов появится здесь после оформления.</p>
+      <div style="text-align: center; color: #64748b; margin-top: 3rem;">
+        <i class="fas fa-box-open" style="font-size: 5rem; color: #cbd5e1;"></i>
+        <p style="margin-top: 1rem;">У вас пока нет заказов</p>
+      </div>
+    </div>
+  </template>
+
+  <!-- Избранное -->
+  <template id="favorites-template">
+    <div class="text-page">
+      <h2>Избранное</h2>
+      <div id="favorites-grid" class="grid"></div>
+      <p id="favorites-empty" style="text-align: center; color: #64748b; display: none;">
+        <i class="fas fa-heart" style="font-size: 5rem; color: #cbd5e1;"></i><br>
+        Вы ещё не добавили товары в избранное
+      </p>
+    </div>
+  </template>
+
+  <!-- Настройки -->
+  <template id="settings-template">
+    <div class="text-page">
+      <h2>Настройки</h2>
+      <div class="auth-card" style="max-width: 600px; margin: 0 auto;">
+        <h3>Уведомления</h3>
+        <label style="display: flex; align-items: center; gap: 1rem; margin: 1rem 0;">
+          <input type="checkbox" id="email-notifications" checked>
+          <span>Получать уведомления о акциях на email</span>
+        </label>
+
+        <h3>Тема оформления</h3>
+        <div style="display: flex; gap: 1rem; margin: 1rem 0;">
+          <label><input type="radio" name="theme" value="light" checked> Светлая</label>
+          <label><input type="radio" name="theme" value="dark"> Тёмная</label>
+        </div>
+
+        <h3>Безопасность</h3>
+        <button class="auth-submit" style="background: #ef4444; width: auto;">Сменить пароль</button>
+      </div>
+    </div>
+  </template>
+
+  <!-- Заглушка для неавторизованных в профиле -->
+  <template id="guest-template">
+    <div class="profile-guest">
+      <div class="guest-card">
+        <i class="fas fa-user-circle guest-icon"></i>
+        <h2>Личный кабинет</h2>
+        <p>Войдите или зарегистрируйтесь для доступа к личному кабинету</p>
+        <button class="auth-submit guest-btn">Войти или зарегистрироваться</button>
+      </div>
+    </div>
+  </template>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <img src="static/images/logo.png" alt="Glassterra" style="width: 80px; height: 80px; margin-bottom: 1rem;">
+        <strong>Glassterra</strong>
+        <p>г. Гусь-Хрустальный, ул. Рудницкой, д. 10</p>
+        <p>info@posudatut.ru • +7 (999) 123-45-67</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Навигация</h4>
+        <ul>
+          <li><a href="#" data-page="home">Главная</a></li>
+          <li><a href="#" data-page="catalog">Каталог</a></li>
+          <li><a href="#" data-page="news">Новости</a></li>
+          <li><a href="#" data-page="new-arrivals">Новые поступления</a></li>
+          <li><a href="#" data-page="delivery">Доставка</a></li>
+          <li><a href="#" data-page="contacts">Контакты</a></li>
+          <li><a href="#" data-page="about">О компании</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Покупателям</h4>
+        <ul>
+          <li><a href="#" data-page="delivery">Доставка и оплата</a></li>
+          <li><a href="#">Гарантия и возврат</a></li>
+          <li><a href="#">Часто задаваемые вопросы</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Мы в соцсетях</h4>
+        <div class="social-links">
+          <a href="#" title="ВКонтакте"><i class="fab fa-vk"></i></a>
+          <a href="#" title="Telegram"><i class="fab fa-telegram-plane"></i></a>
+          <a href="#" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2025 Glassterra. Все права защищены.</div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
